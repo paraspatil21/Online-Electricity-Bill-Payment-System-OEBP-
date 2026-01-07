@@ -42,6 +42,7 @@ public class CustomerDashboardFrame extends JFrame {
 
     private void showProfileSetup() {
         JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(StyleUtil.WHITE);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -98,7 +99,7 @@ public class CustomerDashboardFrame extends JFrame {
     private void initDashboard() {
         getContentPane().removeAll();
 
-        // Header
+        // 1. Header (BorderLayout)
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(StyleUtil.PRIMARY_BLUE);
         header.setPreferredSize(new Dimension(550, 80));
@@ -113,18 +114,15 @@ public class CustomerDashboardFrame extends JFrame {
         greet.setForeground(StyleUtil.WHITE);
         greet.setFont(StyleUtil.BODY_FONT);
         header.add(greet, BorderLayout.EAST);
-
         add(header, BorderLayout.NORTH);
 
-        // Content
-        mainContent = new JPanel(new CardLayout());
-        mainContent.add(createHomeScreen(), "HOME");
-        mainContent.add(createBillsScreen(), "BILLS");
-        mainContent.add(createHistoryScreen(), "HISTORY");
-        mainContent.add(createProfileScreen(), "PROFILE");
+        // 2. Main Content (BorderLayout container)
+        mainContent = new JPanel(new BorderLayout());
+        mainContent.setBackground(StyleUtil.WHITE);
+        switchView("HOME");
         add(mainContent, BorderLayout.CENTER);
 
-        // Nav
+        // 3. Navigation (GridLayout)
         JPanel nav = new JPanel(new GridLayout(1, 4));
         nav.setBackground(StyleUtil.WHITE);
         nav.setPreferredSize(new Dimension(550, 60));
@@ -138,12 +136,25 @@ public class CustomerDashboardFrame extends JFrame {
         repaint();
     }
 
-    private JButton createNavBtn(String label, String card) {
+    private void switchView(String view) {
+        mainContent.removeAll();
+        if (view.equals("HOME"))
+            mainContent.add(createHomeScreen(), BorderLayout.CENTER);
+        else if (view.equals("BILLS"))
+            mainContent.add(createBillsScreen(), BorderLayout.CENTER);
+        else if (view.equals("HISTORY"))
+            mainContent.add(createHistoryScreen(), BorderLayout.CENTER);
+        else if (view.equals("PROFILE"))
+            mainContent.add(createProfileScreen(), BorderLayout.CENTER);
+        mainContent.revalidate();
+        mainContent.repaint();
+    }
+
+    private JButton createNavBtn(String label, String view) {
         JButton b = new JButton(label);
         b.setFont(StyleUtil.LABEL_FONT);
         b.setFocusPainted(false);
-        b.setBackground(StyleUtil.WHITE);
-        b.addActionListener(e -> ((CardLayout) mainContent.getLayout()).show(mainContent, card));
+        b.addActionListener(e -> switchView(view));
         return b;
     }
 
@@ -156,11 +167,11 @@ public class CustomerDashboardFrame extends JFrame {
         JButton b1 = createBigBtn("Pay Electricity Bill");
         b1.addActionListener(e -> showBillDetails());
         JButton b2 = createBigBtn("View All Bills");
-        b2.addActionListener(e -> ((CardLayout) mainContent.getLayout()).show(mainContent, "BILLS"));
+        b2.addActionListener(e -> switchView("BILLS"));
         JButton b3 = createBigBtn("Payment History");
-        b3.addActionListener(e -> ((CardLayout) mainContent.getLayout()).show(mainContent, "HISTORY"));
+        b3.addActionListener(e -> switchView("HISTORY"));
         JButton b4 = createBigBtn("My Profile");
-        b4.addActionListener(e -> ((CardLayout) mainContent.getLayout()).show(mainContent, "PROFILE"));
+        b4.addActionListener(e -> switchView("PROFILE"));
 
         gbc.gridx = 0;
         gbc.gridy = 0;
@@ -187,7 +198,7 @@ public class CustomerDashboardFrame extends JFrame {
         List<Bill> bills = billDAO.getBillsByConsumerId(consumer.getConsumerId());
         Bill active = null;
         for (Bill b : bills)
-            if (b.getStatus().equals("PENDING")) {
+            if (b.getStatus().equals("UNPAID")) {
                 active = b;
                 break;
             }
@@ -197,7 +208,7 @@ public class CustomerDashboardFrame extends JFrame {
             return;
         }
 
-        JDialog details = new JDialog(this, "Current Bill Information", true);
+        JDialog details = new JDialog(this, "Bill Information", true);
         details.setSize(450, 550);
         details.setLocationRelativeTo(this);
         details.setLayout(new BorderLayout());
@@ -220,7 +231,7 @@ public class CustomerDashboardFrame extends JFrame {
         due.setForeground(StyleUtil.PENDING_ORANGE);
         p.add(row("Due Date", due));
 
-        JLabel status = new JLabel("DUE");
+        JLabel status = new JLabel("UNPAID");
         status.setForeground(StyleUtil.PENDING_ORANGE);
         p.add(row("Bill Status", status));
 
@@ -251,7 +262,7 @@ public class CustomerDashboardFrame extends JFrame {
     }
 
     private void popRazorpay(Bill bill) {
-        JDialog r = new JDialog(this, "Razorpay Secure Gate", true);
+        JDialog r = new JDialog(this, "Razorpay Payment", true);
         r.setSize(400, 450);
         r.setLocationRelativeTo(this);
         r.setLayout(new GridBagLayout());
@@ -267,19 +278,19 @@ public class CustomerDashboardFrame extends JFrame {
         r.add(title, gbc);
 
         gbc.gridy = 1;
-        r.add(new JLabel("Secure Payment Gateway"), gbc);
+        r.add(new JLabel("Secure Gateway Transaction"), gbc);
 
         gbc.gridy = 2;
-        r.add(new JLabel("Bill ID: " + bill.getBillId()), gbc);
+        r.add(new JLabel("Receipt: " + System.currentTimeMillis()), gbc);
 
         gbc.gridy = 3;
-        JButton payBtn = new JButton("Complete Payment");
+        JButton payBtn = new JButton("Pay via Razorpay");
         StyleUtil.styleButton(payBtn);
         payBtn.addActionListener(e -> {
             Payment p = new Payment(0, bill.getBillId(), "ORD_RZP_" + System.currentTimeMillis(),
                     "PAY_RZP_" + System.currentTimeMillis(), bill.getBillAmount(), null, "SUCCESS");
             if (paymentDAO.processPaymentTransaction(p)) {
-                JOptionPane.showMessageDialog(r, "Success! Bill Status Updated.");
+                JOptionPane.showMessageDialog(r, "Payment Successful!");
                 r.dispose();
                 initDashboard();
             }
@@ -303,7 +314,7 @@ public class CustomerDashboardFrame extends JFrame {
     private JPanel createHistoryScreen() {
         JPanel p = new JPanel(new BorderLayout());
         p.setBackground(StyleUtil.WHITE);
-        String[] cols = { "Date", "Transaction ID", "Amount" };
+        String[] cols = { "Date", "Trans ID", "Amount" };
         DefaultTableModel m = new DefaultTableModel(cols, 0);
         List<Payment> list = paymentDAO.getPaymentsByConsumer(consumer.getConsumerId());
         for (Payment pay : list)
@@ -319,18 +330,18 @@ public class CustomerDashboardFrame extends JFrame {
         gbc.insets = new Insets(15, 15, 15, 15);
         gbc.gridx = 0;
         gbc.gridy = 0;
-        p.add(new JLabel("Name :"), gbc);
+        p.add(new JLabel("Consumer Name:"), gbc);
         gbc.gridx = 1;
         p.add(new JLabel(user.getName()), gbc);
         gbc.gridx = 0;
         gbc.gridy = 1;
-        p.add(new JLabel("Meter :"), gbc);
+        p.add(new JLabel("Meter Number:"), gbc);
         gbc.gridx = 1;
         p.add(new JLabel(consumer.getMeterNumber()), gbc);
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.gridwidth = 2;
-        JButton logout = new JButton("Sign Out");
+        JButton logout = new JButton("Logout from Portal");
         logout.addActionListener(e -> {
             new LoginFrame().setVisible(true);
             this.dispose();

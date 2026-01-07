@@ -21,7 +21,7 @@ public class RegisterFrame extends JFrame {
         setResizable(false);
         setLayout(new BorderLayout());
 
-        JPanel headerPanel = new JPanel();
+        JPanel headerPanel = new JPanel(new GridBagLayout());
         JLabel headerLabel = new JLabel("Create New Account");
         headerLabel.setFont(StyleUtil.TITLE_FONT);
         headerLabel.setForeground(StyleUtil.PRIMARY_BLUE);

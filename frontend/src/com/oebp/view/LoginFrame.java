@@ -22,7 +22,7 @@ public class LoginFrame extends JFrame {
         setLayout(new BorderLayout());
 
         // Header Panel (Simple Title)
-        JPanel headerPanel = new JPanel();
+        JPanel headerPanel = new JPanel(new GridBagLayout());
         headerPanel.setBorder(BorderFactory.createEmptyBorder(20, 10, 20, 10));
         JLabel headerLabel = new JLabel("Online Electricity Bill Payment");
         headerLabel.setFont(StyleUtil.TITLE_FONT);

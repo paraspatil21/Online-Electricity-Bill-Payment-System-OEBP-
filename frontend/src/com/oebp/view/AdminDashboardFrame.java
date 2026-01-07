@@ -38,11 +38,14 @@ public class AdminDashboardFrame extends JFrame {
         titleLabel.setForeground(StyleUtil.WHITE);
         headerPanel.add(titleLabel, BorderLayout.WEST);
 
-        JPanel userPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel userPanel = new JPanel(new GridBagLayout());
         userPanel.setOpaque(false);
+        GridBagConstraints uGbc = new GridBagConstraints();
+        uGbc.insets = new Insets(0, 10, 0, 10);
+
         JLabel welcome = new JLabel("Logged in as: " + admin.getName());
         welcome.setForeground(StyleUtil.WHITE);
-        userPanel.add(welcome);
+        userPanel.add(welcome, uGbc);
 
         JButton logoutBtn = new JButton("Logout");
         StyleUtil.styleSecondaryButton(logoutBtn);
@@ -50,7 +53,7 @@ public class AdminDashboardFrame extends JFrame {
             new LoginFrame().setVisible(true);
             this.dispose();
         });
-        userPanel.add(logoutBtn);
+        userPanel.add(logoutBtn, uGbc);
         headerPanel.add(userPanel, BorderLayout.EAST);
 
         // Tabs
@@ -78,8 +81,10 @@ public class AdminDashboardFrame extends JFrame {
 
         panel.add(new JScrollPane(table), BorderLayout.CENTER);
 
-        JPanel southPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel southPanel = new JPanel(new GridBagLayout());
         southPanel.setBackground(StyleUtil.WHITE);
+        GridBagConstraints sGbc = new GridBagConstraints();
+        sGbc.insets = new Insets(10, 10, 10, 10);
 
         JButton refreshBtn = new JButton("Refresh Records");
         StyleUtil.styleButton(refreshBtn);
@@ -87,7 +92,7 @@ public class AdminDashboardFrame extends JFrame {
 
         JButton deleteBtn = new JButton("Delete Consumer");
         StyleUtil.styleButton(deleteBtn);
-        deleteBtn.setBackground(StyleUtil.FAILED_RED);
+        deleteBtn.setForeground(StyleUtil.FAILED_RED);
         deleteBtn.addActionListener(e -> {
             int row = table.getSelectedRow();
             if (row != -1) {
@@ -101,8 +106,8 @@ public class AdminDashboardFrame extends JFrame {
             }
         });
 
-        southPanel.add(refreshBtn);
-        southPanel.add(deleteBtn);
+        southPanel.add(refreshBtn, sGbc);
+        southPanel.add(deleteBtn, sGbc);
         panel.add(southPanel, BorderLayout.SOUTH);
 
         return panel;
