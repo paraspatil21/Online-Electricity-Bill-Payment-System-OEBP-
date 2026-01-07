@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS Bills (
     units_consumed DOUBLE NOT NULL,
     bill_amount DOUBLE NOT NULL,
     due_date DATE NOT NULL,
-    status ENUM('PENDING', 'PAID') DEFAULT 'PENDING',
+    status ENUM('UNPAID', 'PAID') DEFAULT 'UNPAID',
     FOREIGN KEY (consumer_id) REFERENCES Consumers(consumer_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 

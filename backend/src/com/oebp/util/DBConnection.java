@@ -60,7 +60,7 @@ public class DBConnection {
                     "units_consumed DOUBLE NOT NULL CHECK (units_consumed >= 0), " +
                     "bill_amount DOUBLE NOT NULL CHECK (bill_amount >= 0), " +
                     "due_date DATE NOT NULL, " +
-                    "status ENUM('PENDING', 'PAID') DEFAULT 'PENDING', " +
+                    "status ENUM('UNPAID', 'PAID') DEFAULT 'UNPAID', " +
                     "FOREIGN KEY (consumer_id) REFERENCES Consumers(consumer_id) ON DELETE CASCADE" +
                     ") ENGINE=InnoDB");
 
